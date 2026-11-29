@@ -81,7 +81,7 @@ var jsonResult = Converter.toJsonString(
 | Antrag Kostenübernahme           | ✅     | Die optionale Angabe der beantragten Wirkstoffe ist nicht enthalten (6) (7)                        |
 | Antwort Kostenübernahme          | ✅     | (6)                                                                                                |
 | Therapien                        | ⛅     | Initialer Support                                                                                  |
-| Studieneinschlüsse               | -      | Geplant                                                                                            |
+| Studieneinschlüsse               | ⛅     | Nach aktuellem Kenntnisstand umgesetzt                                                             |
 | Response Befunde                 | ✅     | (6)                                                                                                |
 
 ### Hinweise
