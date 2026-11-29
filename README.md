@@ -3,6 +3,8 @@
 Ziel dieser Library ist die Bereitstellung von Methoden zum Laden von Daten der DNPM-Formulare für das Modellvorhaben
 Genomsequenzierung aus der Onkostar-Datenbank und Mapping in das DNPM-Datenmodell 2.1.
 
+**Hinweis**: Trotz Nutzbarkeit für den produktiven Einsatz wird Version 1.0.0 dieser Library erst veröffentlicht, wenn keine weiteren Änderungen am DNPM-Datenmodell 2.1 zu erwarten sind.
+
 ## Beispiel
 
 Im Verzeichnis [`application`](/application) ist eine Beispielanwendung für den Export anhand der Fallnummer enthalten
