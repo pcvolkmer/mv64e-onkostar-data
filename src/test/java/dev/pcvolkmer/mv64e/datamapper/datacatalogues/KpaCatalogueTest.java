@@ -79,6 +79,20 @@ class KpaCatalogueTest {
   }
 
   @Test
+  void shouldIgnoreDeletedProceduresWhenFindingLatest() {
+    doAnswer(invocationOnMock -> List.of(42))
+        .when(jdbcTemplate)
+        .query(anyString(), any(RowMapper.class), anyString(), anyInt());
+
+    this.catalogue.getLatestProcedureIdByPatientIdAndTumor("patient", 1);
+
+    var captor = ArgumentCaptor.forClass(String.class);
+    verify(this.jdbcTemplate).query(captor.capture(), any(RowMapper.class), eq("patient"), eq(1));
+
+    assertThat(captor.getValue()).contains("prozedur.geloescht = 0");
+  }
+
+  @Test
   void shouldUseCorrectMerkmalQuery(@Mock Map<String, Object> resultSet) {
     when(resultSet.get(anyString())).thenReturn(Map.of("feldname", "name", "feldwert", "wert"));
 
