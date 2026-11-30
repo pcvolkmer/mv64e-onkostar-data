@@ -204,16 +204,20 @@ public class ResultSet {
   public Date getDate(String columnName) {
     var raw = this.rawData.get(columnName);
 
-    if (raw == null) {
-      return null;
+    try {
+      if (raw == null) {
+        return null;
+      } else if (raw instanceof java.sql.Date || raw instanceof String) {
+        var localDate = LocalDate.parse(raw.toString());
+        // JSON Converter uses UTC timezone
+        return Date.from(localDate.atStartOfDay(ZoneId.of("UTC")).toInstant());
+      } else if (raw instanceof Date) {
+        return new Date(((Date) raw).getTime());
+      }
+    } catch (Exception ignored) {
+      // Nop
     }
-    if (raw instanceof Date) {
-      var localDate = LocalDate.parse(raw.toString());
-      // JSON Converter uses UTC timezone
-      return Date.from(localDate.atStartOfDay(ZoneId.of("UTC")).toInstant());
-    }
-
-    throw new IllegalArgumentException("Cannot convert " + raw.getClass() + " to Date");
+    throw new IllegalArgumentException(String.format("Cannot convert %s to Date", raw));
   }
 
   /**
