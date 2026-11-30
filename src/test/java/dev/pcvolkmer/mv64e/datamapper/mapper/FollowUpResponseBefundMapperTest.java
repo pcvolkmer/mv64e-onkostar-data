@@ -27,6 +27,7 @@ import static org.mockito.Mockito.when;
 
 import dev.pcvolkmer.mv64e.datamapper.ResultSet;
 import dev.pcvolkmer.mv64e.datamapper.datacatalogues.FollowUpCatalogue;
+import dev.pcvolkmer.mv64e.datamapper.datacatalogues.TherapielinieCatalogue;
 import dev.pcvolkmer.mv64e.datamapper.exceptions.IgnorableMappingException;
 import dev.pcvolkmer.mv64e.datamapper.test.Column;
 import dev.pcvolkmer.mv64e.datamapper.test.DateColumn;
@@ -39,6 +40,7 @@ import dev.pcvolkmer.mv64e.model.Reference;
 import dev.pcvolkmer.mv64e.model.Response;
 import dev.pcvolkmer.mv64e.model.ResponseMethodCoding;
 import java.time.Instant;
+import java.util.List;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,10 +54,14 @@ class FollowUpResponseBefundMapperTest {
   FollowUpCatalogue catalogue;
   FollowUpResponseBefundMapper dataMapper;
 
+  TherapielinieCatalogue therapielinieCatalogue;
+
   @BeforeEach
-  void setUp(@Mock FollowUpCatalogue catalogue) {
+  void setUp(
+      @Mock FollowUpCatalogue catalogue, @Mock TherapielinieCatalogue therapielinieCatalogue) {
     this.catalogue = catalogue;
-    this.dataMapper = new FollowUpResponseBefundMapper(catalogue);
+    this.therapielinieCatalogue = therapielinieCatalogue;
+    this.dataMapper = new FollowUpResponseBefundMapper(catalogue, therapielinieCatalogue);
   }
 
   @Test
@@ -77,6 +83,17 @@ class FollowUpResponseBefundMapperTest {
         .when(catalogue)
         .getById(anyInt());
 
+    doAnswer(
+            invocationOnMock ->
+                List.of(
+                    TestResultSet.withColumns(
+                        Column.name(Column.ID).value(1111),
+                        Column.name(Column.PATIENT_ID).value(42),
+                        Column.name(Column.PATIENTEN_ID).value(2000000042),
+                        Column.name(Column.HAUPTPROZEDUR_ID).value(11))))
+        .when(therapielinieCatalogue)
+        .getAllByParentId(anyInt());
+
     var actual = this.dataMapper.getById(11);
 
     assertThat(actual).isInstanceOf(Response.class);
@@ -84,7 +101,7 @@ class FollowUpResponseBefundMapperTest {
     assertThat(actual.getPatient())
         .isEqualTo(Reference.builder().id("2000000042").type("Patient").build());
     assertThat(actual.getTherapy())
-        .isEqualTo(Reference.builder().id("11").type("MTBSystemicTherapy").build());
+        .isEqualTo(Reference.builder().id("1111").type("MTBSystemicTherapy").build());
     assertThat(actual.getEffectiveDate()).isEqualTo(Instant.parse("2026-04-01T00:00:00Z"));
     assertThat(actual.getMethod())
         .isEqualTo(

@@ -244,7 +244,9 @@ public class MtbDataMapper implements DataMapper<PatientRecord> {
         new FollowUpClaimResponseMapper(catalogueFactory.catalogue(FollowUpCatalogue.class));
 
     var followUpResponseBefundMapper =
-        new FollowUpResponseBefundMapper(catalogueFactory.catalogue(FollowUpCatalogue.class));
+        new FollowUpResponseBefundMapper(
+            catalogueFactory.catalogue(FollowUpCatalogue.class),
+            catalogueFactory.catalogue(TherapielinieCatalogue.class));
 
     var followUpEcogMapper =
         new FollowUpEcogDataMapper(catalogueFactory.catalogue(FollowUpCatalogue.class));

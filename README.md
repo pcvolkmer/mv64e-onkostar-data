@@ -80,9 +80,9 @@ var jsonResult = Converter.toJsonString(
 | Follow-Up Verlauf                | ✅     |                                                                                                    |
 | Antrag Kostenübernahme           | ✅     | Die optionale Angabe der beantragten Wirkstoffe ist nicht enthalten (6) (7)                        |
 | Antwort Kostenübernahme          | ✅     | (6)                                                                                                |
-| Therapien                        | ⛅     | Initialer Support                                                                                  |
+| Therapien                        | ⛅     | Nach aktuellem Kenntnisstand umgesetzt (8)                                                         |
 | Studieneinschlüsse               | ⛅     | Nach aktuellem Kenntnisstand umgesetzt                                                             |
-| Response Befunde                 | ✅     | (6)                                                                                                |
+| Response Befunde                 | ✅     | (6) (8)                                                                                            |
 
 ### Hinweise
 
@@ -110,6 +110,8 @@ var jsonResult = Converter.toJsonString(
 7. Da die Angabe (technisch) optional ist und
    im [DNPM-Datenmodell 2.1](https://ibmi-ut.atlassian.net/wiki/spaces/DAM/pages/698777783)
    nicht genannt ist, wird diese Angabe nicht exportiert.
+8. Therapien, dokumentiert im Formular "FollowUp", werden nach Empfehlung gruppiert als Therapiehistorie exportiert.
+   Der Response-Befund, wenn angegeben, wird jeweils einer Therapie zugeordnet.
 
 ## Enthaltene Liste mit Genen
 

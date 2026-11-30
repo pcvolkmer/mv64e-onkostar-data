@@ -20,6 +20,7 @@
 package dev.pcvolkmer.mv64e.datamapper.mapper;
 
 import dev.pcvolkmer.mv64e.datamapper.datacatalogues.FollowUpCatalogue;
+import dev.pcvolkmer.mv64e.datamapper.datacatalogues.TherapielinieCatalogue;
 import dev.pcvolkmer.mv64e.datamapper.exceptions.IgnorableMappingException;
 import dev.pcvolkmer.mv64e.model.RecistCoding;
 import dev.pcvolkmer.mv64e.model.Reference;
@@ -37,8 +38,12 @@ public class FollowUpResponseBefundMapper implements DataMapper<Response> {
 
   private final FollowUpCatalogue catalogue;
 
-  public FollowUpResponseBefundMapper(final FollowUpCatalogue catalogue) {
+  private final TherapielinieCatalogue therapielinieCatalogue;
+
+  public FollowUpResponseBefundMapper(
+      final FollowUpCatalogue catalogue, final TherapielinieCatalogue therapielinieCatalogue) {
     this.catalogue = catalogue;
+    this.therapielinieCatalogue = therapielinieCatalogue;
   }
 
   /**
@@ -52,12 +57,7 @@ public class FollowUpResponseBefundMapper implements DataMapper<Response> {
     final var data = catalogue.getById(id);
 
     final var builder =
-        Response.builder()
-            .id(String.format("%d", id))
-            // Therapy is in same procedure/form
-            .therapy(
-                Reference.builder().id(String.format("%d", id)).type("MTBSystemicTherapy").build())
-            .patient(data.getPatientReference());
+        Response.builder().id(String.format("%d", id)).patient(data.getPatientReference());
 
     final var date = data.getDate("datumfollowup");
     final var method = data.getString("beurteilungsmethode");
@@ -72,6 +72,21 @@ public class FollowUpResponseBefundMapper implements DataMapper<Response> {
     final var bestresponse = data.getString("bestresponse");
     if (null != bestresponse) {
       builder.value(getRecistCoding(bestresponse));
+    }
+
+    try {
+      final var therapy = therapielinieCatalogue.getAllByParentId(id);
+      if (therapy.size() == 1) {
+        final var singleTherapy = therapy.get(0);
+        // Therapy is in same procedure/form
+        builder.therapy(
+            Reference.builder()
+                .id(String.format("%s", singleTherapy.getId()))
+                .type("MTBSystemicTherapy")
+                .build());
+      }
+    } catch (Exception e) {
+      throw new IgnorableMappingException("Failed to add therapy reference to response response");
     }
 
     return builder.build();
