@@ -82,7 +82,7 @@ public class KpaCatalogue extends AbstractDataCatalogue {
             + "    JOIN erkrankung_prozedur ON (erkrankung_prozedur.prozedur_id = prozedur.id) "
             + "    JOIN erkrankung ON (erkrankung_prozedur.erkrankung_id = erkrankung.id) "
             + "    JOIN patient ON (patient.id = prozedur.patient_id) "
-            + "    WHERE patient.patienten_id = ? AND erkrankung.tumoridentifikator = ? "
+            + "    WHERE prozedur.geloescht = 0 AND patient.patienten_id = ? AND erkrankung.tumoridentifikator = ? "
             + "    ORDER BY dk_dnpm_kpa.anmeldedatummtb DESC "
             + "    LIMIT 1";
 
