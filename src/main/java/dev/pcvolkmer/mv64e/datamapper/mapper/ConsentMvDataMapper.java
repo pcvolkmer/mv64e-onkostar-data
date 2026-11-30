@@ -78,6 +78,7 @@ public class ConsentMvDataMapper implements DataMapper<MvhMetadataModelProjectCo
 
   private String getLatestVersion(int id) {
     return consentMvVerlaufCatalogue.getAllByParentId(id).stream()
+        .filter(consent -> null != consent.getDate("date"))
         .sorted(getResultSetDateComparator())
         .map(resultSet -> resultSet.getString("version"))
         .filter(Objects::nonNull)
@@ -91,6 +92,7 @@ public class ConsentMvDataMapper implements DataMapper<MvhMetadataModelProjectCo
 
     var all =
         consentMvVerlaufCatalogue.getAllByParentId(id).stream()
+            .filter(consent -> null != consent.getDate("date"))
             .sorted(getResultSetDateComparator())
             .collect(Collectors.toList());
 

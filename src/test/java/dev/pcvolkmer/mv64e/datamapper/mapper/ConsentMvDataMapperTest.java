@@ -115,6 +115,95 @@ class ConsentMvDataMapperTest {
                     .build()));
   }
 
+  @Test
+  void shouldSelectNewestDatedConsentDespiteUndatedEntry() {
+    mockHistory(
+        testData("2025-11-25", "permit"), testData(null, "permit"), testData("2025-11-30", "deny"));
+
+    var actual = this.dataMapper.getById(1);
+
+    assertThat(actual.getVersion()).isEqualTo("01");
+    assertThat(actual.getProvisions())
+        .containsExactly(
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.SEQUENCING)
+                .type(ConsentProvisionType.DENY)
+                .build(),
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.CASE_IDENTIFICATION)
+                .type(ConsentProvisionType.DENY)
+                .build(),
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.REIDENTIFICATION)
+                .type(ConsentProvisionType.DENY)
+                .build());
+  }
+
+  @Test
+  void shouldCurrentlyIgnoreUndatedDenialAndKeepOlderDatedPermit() {
+    mockHistory(testData("2025-11-30", "permit"), testData(null, "deny"));
+
+    var actual = this.dataMapper.getById(1);
+
+    assertThat(actual.getVersion()).isEqualTo("01");
+    assertThat(actual.getProvisions())
+        .containsExactly(
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.SEQUENCING)
+                .type(ConsentProvisionType.PERMIT)
+                .build(),
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.CASE_IDENTIFICATION)
+                .type(ConsentProvisionType.PERMIT)
+                .build(),
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.REIDENTIFICATION)
+                .type(ConsentProvisionType.PERMIT)
+                .build());
+  }
+
+  @Test
+  void shouldReturnConsentWithNoVersionOrProvisionsForEmptyHistory() {
+    mockHistory();
+
+    var actual = this.dataMapper.getById(1);
+
+    assertThat(actual.getVersion()).isEmpty();
+    assertThat(actual.getProvisions()).isEmpty();
+  }
+
+  @Test
+  void shouldCurrentlyKeepInputOrderForConflictingSameDayConsents() {
+    mockHistory(testData("2025-11-25", "permit"), testData("2025-11-30", "deny"));
+
+    var actual = this.dataMapper.getById(1);
+
+    assertThat(actual.getVersion()).isEqualTo("01");
+    assertThat(actual.getProvisions())
+        .containsExactly(
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.SEQUENCING)
+                .type(ConsentProvisionType.DENY)
+                .build(),
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.CASE_IDENTIFICATION)
+                .type(ConsentProvisionType.DENY)
+                .build(),
+            MvhMetadataModelProjectConsentProvisionsInner.builder()
+                .date(Date.from(Instant.parse("2025-11-30T00:00:00Z")))
+                .purpose(ModelProjectConsentPurpose.REIDENTIFICATION)
+                .type(ConsentProvisionType.DENY)
+                .build());
+  }
+
   @FuzzNullTest(initMethod = "testData")
   void shouldNotThrowNPEInFuzzyTest(ResultSet resultSet) {
     doAnswer(
@@ -141,5 +230,21 @@ class ConsentMvDataMapperTest {
         PropcatColumn.name("sequencing").value("permit"),
         PropcatColumn.name("caseidentification").value("deny"),
         PropcatColumn.name("reidentification").value("deny"));
+  }
+
+  static ResultSet testData(String date, String permission) {
+    return TestResultSet.withColumns(
+        Column.name("id").value(1),
+        DateColumn.name("date").value(date),
+        Column.name("version").value("01"),
+        PropcatColumn.name("sequencing").value(permission),
+        PropcatColumn.name("caseidentification").value(permission),
+        PropcatColumn.name("reidentification").value(permission));
+  }
+
+  private void mockHistory(ResultSet... resultSets) {
+    doAnswer(invocationOnMock -> List.of(resultSets))
+        .when(consentMvVerlaufCatalogue)
+        .getAllByParentId(anyInt());
   }
 }
