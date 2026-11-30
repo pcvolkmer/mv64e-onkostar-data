@@ -97,7 +97,7 @@ public class TherapieplanDataMapper implements DataMapper<MtbCarePlan> {
         .issuedOn(date)
         .histologyReevaluationRequests(getHistologyReevaluationRequests(id));
 
-    var refDnpmKlinikAnamnese = therapieplanData.getString("refdnpmklinikanamnese");
+    var refDnpmKlinikAnamnese = therapieplanData.getString("ref_dnpm_klinikanamnese");
     if (null != refDnpmKlinikAnamnese) {
       builder.rebiopsyRequests(
           getRebiopsyRequest(

@@ -109,6 +109,18 @@ class TherapieplanDataMapperTest {
         .when(this.therapieplanCatalogue)
         .getById(anyInt());
 
+    doAnswer(
+            invocationOnMock ->
+                List.of(
+                    TestResultSet.withColumns(
+                        Column.name(Column.ID).value(100),
+                        Column.name(Column.PATIENTEN_ID).value(42),
+                        Column.name(Column.HAUPTPROZEDUR_ID).value(1),
+                        DateColumn.name("datum").value("2025-07-11"),
+                        Column.name("ref_molekulargenetik").value(4722))))
+        .when(this.rebiopsieCatalogue)
+        .getAllByParentId(anyInt());
+
     var actual = this.dataMapper.getById(1);
     assertThat(actual).isInstanceOf(MtbCarePlan.class);
     assertThat(actual.getId()).isEqualTo("100");
@@ -130,6 +142,19 @@ class TherapieplanDataMapperTest {
                       recommendation -> {
                         assertThat(recommendation.getId()).isEqualTo("1");
                         assertThat(recommendation.getIssuedOn())
+                            .isEqualTo(Date.from(Instant.parse("2025-07-11T00:00:00Z")));
+                      });
+            });
+
+    assertThat(actual.getRebiopsyRequests())
+        .satisfies(
+            rebiopsieRequests -> {
+              assertThat(rebiopsieRequests).hasSize(1);
+              assertThat(rebiopsieRequests.get(0))
+                  .satisfies(
+                      rebiopsyRequest -> {
+                        assertThat(rebiopsyRequest.getId()).isEqualTo("100");
+                        assertThat(rebiopsyRequest.getIssuedOn())
                             .isEqualTo(Date.from(Instant.parse("2025-07-11T00:00:00Z")));
                       });
             });
