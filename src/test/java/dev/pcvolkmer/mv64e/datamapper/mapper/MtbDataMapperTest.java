@@ -29,9 +29,12 @@ import static org.mockito.Mockito.when;
 import dev.pcvolkmer.mv64e.datamapper.PropertyCatalogue;
 import dev.pcvolkmer.mv64e.datamapper.datacatalogues.*;
 import dev.pcvolkmer.mv64e.datamapper.test.Column;
+import dev.pcvolkmer.mv64e.datamapper.test.DateColumn;
 import dev.pcvolkmer.mv64e.datamapper.test.PropcatColumn;
 import dev.pcvolkmer.mv64e.datamapper.test.TestResultSet;
 import dev.pcvolkmer.mv64e.model.*;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
@@ -284,6 +287,7 @@ class MtbDataMapperTest {
               List.of(
                   TestResultSet.withColumns(
                       Column.name(Column.ID).value(10),
+                      DateColumn.name("date").value("2026-11-30"),
                       Column.name("sequencing").value("permit"),
                       Column.name("caseidentification").value("deny"),
                       Column.name("reidentification").value("deny"))));
@@ -306,13 +310,16 @@ class MtbDataMapperTest {
                                   MvhMetadataModelProjectConsentProvisionsInner.builder()
                                       .purpose(ModelProjectConsentPurpose.SEQUENCING)
                                       .type(ConsentProvisionType.PERMIT)
+                                      .date(Date.from(Instant.parse("2026-11-30T00:00:00Z")))
                                       .build(),
                                   MvhMetadataModelProjectConsentProvisionsInner.builder()
                                       .purpose(ModelProjectConsentPurpose.CASE_IDENTIFICATION)
                                       .type(ConsentProvisionType.DENY)
+                                      .date(Date.from(Instant.parse("2026-11-30T00:00:00Z")))
                                       .build(),
                                   MvhMetadataModelProjectConsentProvisionsInner.builder()
                                       .purpose(ModelProjectConsentPurpose.REIDENTIFICATION)
+                                      .date(Date.from(Instant.parse("2026-11-30T00:00:00Z")))
                                       .type(ConsentProvisionType.DENY)
                                       .build());
 
