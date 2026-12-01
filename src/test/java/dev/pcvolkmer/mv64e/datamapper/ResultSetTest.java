@@ -25,10 +25,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import dev.pcvolkmer.mv64e.datamapper.exceptions.DataAccessException;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
 
 class ResultSetTest {
@@ -69,6 +72,53 @@ class ResultSetTest {
 
     assertThat(data.getDate("date"))
         .isEqualTo(new Date(Date.from(Instant.parse("2025-06-21T00:00:00Z")).getTime()));
+  }
+
+  @Test
+  void shouldReturnSqlDateAtUtcMidnightInNonUtcTimezone() {
+    var originalTimeZone = TimeZone.getDefault();
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("Europe/Berlin"));
+      var date = Date.valueOf(LocalDate.of(2025, 6, 21));
+
+      assertThat(ResultSet.from(Map.of("date", date)).getDate("date"))
+          .isEqualTo(java.util.Date.from(Instant.parse("2025-06-21T00:00:00Z")));
+    } finally {
+      TimeZone.setDefault(originalTimeZone);
+    }
+  }
+
+  @Test
+  void shouldHandleUnparsableValues() {
+    final var ex =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> ResultSet.from(Map.of("date", "2025-06-xx")).getDate("date"));
+
+    assertThat(ex).hasMessage("Cannot convert 2025-06-xx to Date");
+  }
+
+  @Test
+  void shouldHandleParsableValues() {
+    assertThat(ResultSet.from(Map.of("date", "2025-06-21")).getDate("date"))
+        .isEqualTo(java.util.Date.from(Instant.parse("2025-06-21T00:00:00Z")));
+  }
+
+  @Test
+  void shouldHandleNullDateValues() {
+    assertThat(ResultSet.from(java.util.Collections.singletonMap("date", null)).getDate("date"))
+        .isNull();
+  }
+
+  @Test
+  void shouldApplyDateConsumerToTimestamp() {
+    var timestamp = Timestamp.from(Instant.parse("2025-06-21T12:34:56Z"));
+    List<java.util.Date> results = new ArrayList<>();
+
+    ResultSet.from(Map.of("date", timestamp))
+        .ifValueNotNull("date", java.util.Date.class, results::add);
+
+    assertThat(results).containsExactly(new java.util.Date(timestamp.getTime()));
   }
 
   @Test
