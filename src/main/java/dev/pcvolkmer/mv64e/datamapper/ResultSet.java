@@ -344,12 +344,12 @@ public class ResultSet {
    * @param columnName The name of the column
    * @param clazz The expected column type
    * @param f The function to be used if the property is present
-   * @param e The exception to be thrown if the property is null
+   * @param e The exception to be thrown if the property value or version is null
    * @param <T> The type of the given column value
    */
   public <T> void ifPropertyNotNull(
       String columnName, Class<T> clazz, ObjIntConsumer<T> f, DataAccessException e) {
-    if (this.isNull(columnName)) {
+    if (this.isNull(columnName) || this.isNull(String.format("%s_propcat_version", columnName))) {
       throw e;
     }
     ifPropertyNotNull(columnName, clazz, f);
