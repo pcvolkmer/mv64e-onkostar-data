@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.11.0](https://github.com/pcvolkmer/mv64e-onkostar-data/compare/v0.10.4...v0.11.0) (2026-12-01)
+
+
+### Features
+
+* add mapper for "Studieneinschluss" ([#252](https://github.com/pcvolkmer/mv64e-onkostar-data/issues/252)) ([920659b](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/920659b31637d823c878f4f6f49d86bf792b868c))
+* handle other possible date formats ([#260](https://github.com/pcvolkmer/mv64e-onkostar-data/issues/260)) ([fa1e477](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/fa1e477749133a78f2c5c2a246c9dedcf40f4bdb))
+
+
+### Bug Fixes
+
+* handle possible missing propcat version ([#259](https://github.com/pcvolkmer/mv64e-onkostar-data/issues/259)) ([5d86f8d](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/5d86f8d7631d79bfe52af8b98ec3ace10d588cda))
+* ignore deleted procedures when finding latest procedure ([#254](https://github.com/pcvolkmer/mv64e-onkostar-data/issues/254)) ([2ba1f67](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/2ba1f675b4a50eb0f778527a65bbe504c9cc085d))
+* ignore mv consent without date ([#256](https://github.com/pcvolkmer/mv64e-onkostar-data/issues/256)) ([0713b4f](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/0713b4f756a5b89ce5c5bb9ebba9f4f9f662fea4))
+* rebiopsy request handling ([#257](https://github.com/pcvolkmer/mv64e-onkostar-data/issues/257)) ([c472e46](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/c472e4645c8d93374c5c9e44579f0a424515d022))
+* response (follow-up) handling ([#258](https://github.com/pcvolkmer/mv64e-onkostar-data/issues/258)) ([d1eab7c](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/d1eab7cad9e0a8cc9ba6c1dc8d8a0b6ad82c0032))
+
+
+### Miscellaneous Chores
+
+* release 0.11.0 ([ef2db96](https://github.com/pcvolkmer/mv64e-onkostar-data/commit/ef2db9693b5cecdcc7ab61ce46d37b988505be2d))
+
 ## [0.10.4](https://github.com/pcvolkmer/mv64e-onkostar-data/compare/v0.10.3...v0.10.4) (2026-11-26)
 
 
