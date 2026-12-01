@@ -185,6 +185,58 @@ class ResultSetTest {
   }
 
   @Test
+  void shouldAcceptPropertyVersion() {
+    var data = ResultSet.from(Map.of("property", "value", "property_propcat_version", 123));
+    List<Object> results = new ArrayList<>();
+
+    data.ifPropertyNotNull(
+        "property",
+        String.class,
+        (value, version) -> {
+          results.add(value);
+          results.add(version);
+        },
+        new DataAccessException("TestException"));
+
+    assertThat(results).containsExactly("value", 123);
+  }
+
+  @Test
+  void shouldRejectInvalidNonPropertyVersion() {
+    // Missing propcat_version column!
+    var data = ResultSet.from(Map.of("property", "value"));
+
+    var e =
+        assertThrows(
+            DataAccessException.class,
+            () ->
+                data.ifPropertyNotNull(
+                    "property",
+                    String.class,
+                    (value, version) -> {},
+                    new DataAccessException("TestException")));
+
+    assertThat(e).hasMessage("TestException");
+  }
+
+  @Test
+  void shouldRejectInvalidNonNullPropertyVersion() {
+    var data = ResultSet.from(Map.of("property", "value", "property_propcat_version", "invalid"));
+
+    var e =
+        assertThrows(
+            IllegalArgumentException.class,
+            () ->
+                data.ifPropertyNotNull(
+                    "property",
+                    String.class,
+                    (value, version) -> {},
+                    new DataAccessException("TestException")));
+
+    assertThat(e).hasMessage("Cannot convert class java.lang.String to Integer");
+  }
+
+  @Test
   void shouldNotThrowExceptionIfValueIsNull() {
     var data = getTestData();
     List<Object> results = new ArrayList<>();
